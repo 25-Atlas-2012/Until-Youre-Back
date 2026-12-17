@@ -1,1 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050a18">
+<meta name="color-scheme" content="dark">
+<title>Two Clocks, One Sky</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
 
+  html {
+    background: #050a18;
+  }
+
+  body {
+    margin: 0;
+    padding: 48px 20px 64px;
+    min-height: 100vh;
+    background: #050a18;
+    color: #e8eaf2;
+    font-family: Georgia, serif;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ---------- Deep space background ---------- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(1px 1px at 8% 14%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 23% 63%, rgba(255,255,255,.40), transparent),
+      radial-gradient(1px 1px at 37% 9%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1px 1px at 52% 78%, rgba(255,255,255,.35), transparent),
+      radial-gradient(1px 1px at 66% 22%, rgba(255,255,255,.50), transparent),
+      radial-gradient(1px 1px at 78% 55%, rgba(255,255,255,.40), transparent),
+      radial-gradient(1px 1px at 91% 31%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 14% 88%, rgba(255,255,255,.40), transparent),
+      radial-gradient(1px 1px at 86% 91%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1px 1px at 45% 40%, rgba(255,255,255,.30), transparent),
+      radial-gradient(ellipse at 0% 0%, rgba(42, 82, 176, .36) 0%, transparent 52%),
+      radial-gradient(ellipse at 100% 100%, rgba(32, 72, 164, .32) 0%, transparent 52%),
+      radial-gradient(ellipse at 50% 45%, rgba(26, 46, 104, .55) 0%, rgba(9, 16, 42, .55) 42%, transparent 78%),
+      #050a18;
+  }
+
+  /* ---------- Floating hearts ---------- */
+  .hearts {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .heart-wrap {
+    position: absolute;
+    top: 100%;
+    margin-top: 40px;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    animation: floatUp var(--dur, 24s) linear var(--delay, 0s) infinite;
+    will-change: transform, opacity;
+  }
+
+  .heart {
+    display: block;
+    position: relative;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    transform: rotate(-45deg) scale(var(--s, 1));
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, .85));
+  }
+
+  .heart::before,
+  .heart::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .heart::before { top: -50%; left: 0; }
+  .heart::after  { top: 0; left: 50%; }
+
+  @keyframes floatUp {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+    10%  { opacity: var(--o, .6); }
+    90%  { opacity: var(--o, .6); }
+    100% { transform: translate3d(var(--dx, 0px), -118vh, 0); opacity: 0; }
+  }
+
+  /* ---------- Content ---------- */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .label {
+    margin: 0 0 18px;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: #8fa3d6;
+  }
+
+  /* Countdown */
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 36px;
+  }
+
+  .box {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 150px;
+    padding: 18px 4px 13px;
+    background: linear-gradient(160deg, #15255a 0%, #0b1433 100%);
+    border: 1px solid rgba(143, 163, 214, .22);
+    border-radius: 14px;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, .45),
+      inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+
+  .num {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(26px, 9vw, 46px);
+    line-height: 1.1;
+    color: #ffe2bd;
+    text-shadow: 0 0 14px rgba(255, 226, 189, .38);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cap {
+    margin-top: 8px;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #8fa3d6;
+  }
+
+  /* IST clock */
+  .clock {
+    margin: 0 0 40px;
+    padding: 24px 16px 20px;
+    background: rgba(255, 204, 102, .05);
+    border: 1px solid rgba(255, 204, 102, .22);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  }
+
+  .clock .label {
+    margin-bottom: 10px;
+    color: #8fa3d6;
+  }
+
+  .time {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(34px, 11vw, 56px);
+    line-height: 1.1;
+    color: #ffcc66;
+    text-shadow: 0 0 18px rgba(255, 204, 102, .5);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+  }
+
+  .tz {
+    margin-top: 10px;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: #8fa3d6;
+  }
+
+  /* The line */
+  .line {
+    margin: 0 auto 44px;
+    max-width: 520px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.6;
+    color: #ffe2bd;
+  }
+
+  /* The poem — static, always visible */
+  .poem {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.9;
+    color: #e8eaf2;
+  }
+
+  .poem p {
+    margin: 0 0 1.7em;
+  }
+
+  .poem p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 360px) {
+    body { padding: 40px 14px 56px; }
+    .countdown { gap: 6px; }
+    .box { padding: 14px 2px 10px; border-radius: 12px; }
+    .num { font-size: 25px; }
+    .cap { font-size: 8.5px; letter-spacing: .12em; }
+    .label { font-size: 11px; letter-spacing: .24em; }
+    .line { font-size: 17px; }
+    .poem { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main class="wrap">
+
+  <p class="label" id="label">UNTIL YOU'RE BACK</p>
+
+  <div class="countdown">
+    <div class="box"><div class="num" id="d">00</div><div class="cap">Days</div></div>
+    <div class="box"><div class="num" id="h">00</div><div class="cap">Hours</div></div>
+    <div class="box"><div class="num" id="m">00</div><div class="cap">Minutes</div></div>
+    <div class="box"><div class="num" id="s">00</div><div class="cap">Seconds</div></div>
+  </div>
+
+  <section class="clock">
+    <p class="label">INDIA &middot; RIGHT NOW</p>
+    <div class="time" id="ist">--:--:--</div>
+    <div class="tz">IST &middot; UTC+5:30</div>
+  </section>
+
+  <p class="line">Wherever you are, this is the time it is where someone's thinking of you.</p>
+
+  <section class="poem">
+    <p>Somewhere over an ocean I've never seen,<br>
+    you'll wake to a sun that's already been<br>
+    a little ahead of the one I know —<br>
+    you there, me here, two clocks in a row.</p>
+
+    <p>I'll keep this one running, the one on this page,<br>
+    the one that still knows your name.<br>
+    While Bali gets loud with its light and its sound,<br>
+    this is the quiet that stays the same.</p>
+
+    <p>You'll see a sky I can only imagine,<br>
+    I'll see the same one, a few hours behind.<br>
+    And somewhere between us, a thin little thread —<br>
+    a countdown, a clock, and a line left unsaid.</p>
+
+    <p>So go. Take photos. Get sunburnt a little.<br>
+    Come home on the fourth. I'll be here in the middle.</p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Floating hearts ---------- */
+  var HEART_COUNT = 14;
+  var container = document.getElementById("hearts");
+
+  for (var i = 0; i < HEART_COUNT; i++) {
+    var wrap = document.createElement("span");
+    wrap.className = "heart-wrap";
+
+    var dur = 18 + Math.random() * 16;                 // 18–34s
+    var left = ((i + Math.random()) / HEART_COUNT) * 96 + 1; // evenly spread, jittered
+    var opacity = 0.35 + Math.random() * 0.45;         // 0.35–0.8
+    var scale = 0.7 + Math.random() * 0.6;             // 0.7–1.3
+    var drift = (Math.random() * 60 - 30);             // gentle sideways drift
+
+    wrap.style.left = left.toFixed(2) + "%";
+    wrap.style.setProperty("--dur", dur.toFixed(1) + "s");
+    wrap.style.setProperty("--delay", (-Math.random() * dur).toFixed(1) + "s");
+    wrap.style.setProperty("--o", opacity.toFixed(2));
+    wrap.style.setProperty("--s", scale.toFixed(2));
+    wrap.style.setProperty("--dx", drift.toFixed(0) + "px");
+
+    var heart = document.createElement("span");
+    heart.className = "heart";
+    wrap.appendChild(heart);
+    container.appendChild(wrap);
+  }
+
+  /* ---------- Helpers ---------- */
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  var TARGET = new Date("2027-01-04T00:00:00+05:30").getTime();
+
+  var elLabel = document.getElementById("label");
+  var elD = document.getElementById("d");
+  var elH = document.getElementById("h");
+  var elM = document.getElementById("m");
+  var elS = document.getElementById("s");
+  var elIst = document.getElementById("ist");
+
+  var cache = { d: "", h: "", m: "", s: "", ist: "", label: "" };
+
+  function setText(el, key, value) {
+    if (cache[key] !== value) {
+      cache[key] = value;
+      el.textContent = value;
+    }
+  }
+
+  /* ---------- IST clock (always Asia/Kolkata) ---------- */
+  var istFormatter = null;
+  try {
+    istFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+  } catch (e) {
+    istFormatter = null;
+  }
+
+  function istString(nowMs) {
+    if (istFormatter && typeof istFormatter.formatToParts === "function") {
+      try {
+        var parts = istFormatter.formatToParts(new Date(nowMs));
+        var hh = "", mm = "", ss = "";
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === "hour") hh = parts[i].value;
+          else if (parts[i].type === "minute") mm = parts[i].value;
+          else if (parts[i].type === "second") ss = parts[i].value;
+        }
+        if (hh === "24") hh = "00";
+        if (hh && mm && ss) return hh + ":" + mm + ":" + ss;
+      } catch (e) { /* fall through to manual offset */ }
+    }
+    // Fallback: IST is a fixed UTC+5:30 with no daylight saving
+    var d = new Date(nowMs + 19800000);
+    return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
+  }
+
+  /* ---------- Tick ---------- */
+  function tick() {
+    var now = Date.now();
+    var diff = TARGET - now;
+    var totalSeconds;
+
+    if (diff > 0) {
+      totalSeconds = Math.ceil(diff / 1000);
+      setText(elLabel, "label", "UNTIL YOU'RE BACK");
+    } else {
+      totalSeconds = Math.floor(-diff / 1000);   // count up from zero
+      setText(elLabel, "label", "YOU'RE BACK");
+    }
+
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    setText(elD, "d", pad(days));
+    setText(elH, "h", pad(hours));
+    setText(elM, "m", pad(minutes));
+    setText(elS, "s", pad(seconds));
+    setText(elIst, "ist", istString(now));
+  }
+
+  tick();
+  setInterval(tick, 250); // checked several times a second; the display changes once per second
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tick();
+  });
+})();
+</script>
+</body>
+</html>
